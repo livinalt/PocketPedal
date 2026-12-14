@@ -42,26 +42,86 @@ function Wheel({
   wheelRef: React.RefObject<Group | null>;
   rear?: boolean;
 }) {
+  const radius = 0.36;
+  const rimRadius = 0.285;
+  const spokeLines = Array.from({ length: 12 }, (_, index) => {
+    const angle = (Math.PI * 2 * index) / 12;
+    const y = Math.sin(angle);
+    const z = Math.cos(angle);
+    return { index, y, z };
+  });
+
   return (
+    // The wheel lies in the Y/Z plane and spins around its X axle.
     <group ref={wheelRef}>
-      <mesh castShadow>
-        <torusGeometry args={[0.31, 0.045, 10, 32]} />
-        <meshStandardMaterial color={RUBBER} roughness={0.88} />
+      {/* Wide rounded BMX tyre: the torus is rotated so its plane matches the wheel. */}
+      <mesh rotation={[0, Math.PI / 2, 0]} castShadow receiveShadow>
+        <torusGeometry args={[radius, 0.085, 14, 48]} />
+        <meshStandardMaterial color={RUBBER} roughness={0.96} metalness={0.02} />
       </mesh>
-      <mesh rotation={[Math.PI / 2, 0, 0]}>
-        <cylinderGeometry args={[0.052, 0.052, 0.12, 16]} />
-        <meshStandardMaterial color={METAL} metalness={0.75} roughness={0.25} />
-      </mesh>
-      {Array.from({ length: 10 }, (_, index) => (
-        <mesh key={index} rotation={[0, 0, (Math.PI * 2 * index) / 10]}>
-          <boxGeometry args={[0.012, 0.57, 0.012]} />
-          <meshStandardMaterial color={rear ? "#778477" : "#9ca99a"} metalness={0.7} roughness={0.3} />
+
+      {/* Subtle raised sidewall bead on both sides makes the tyre read as real rubber. */}
+      {[-0.073, 0.073].map((x) => (
+        <mesh key={x} position={[x, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
+          <torusGeometry args={[0.315, 0.009, 6, 40]} />
+          <meshStandardMaterial color="#303833" roughness={0.9} />
         </mesh>
       ))}
-      <mesh position={[0, 0, rear ? 0.075 : -0.075]}>
-        <torusGeometry args={[0.09, 0.012, 6, 20]} />
-        <meshStandardMaterial color={FRAME} metalness={0.5} />
+
+      {/* Small tread lugs around the crown; they rotate with the tyre. */}
+      {Array.from({ length: 28 }, (_, index) => {
+        const angle = (Math.PI * 2 * index) / 28;
+        return (
+          <mesh
+            key={`tread-${index}`}
+            position={[0, Math.sin(angle) * (radius + 0.005), Math.cos(angle) * (radius + 0.005)]}
+            rotation={[Math.PI / 2 - angle, 0, 0]}
+            castShadow
+          >
+            <boxGeometry args={[0.17, 0.048, 0.04]} />
+            <meshStandardMaterial color={index % 2 === 0 ? "#202722" : "#252d28"} roughness={1} />
+          </mesh>
+        );
+      })}
+
+      {/* Double-wall rim, correctly aligned with the axle. */}
+      <mesh rotation={[0, Math.PI / 2, 0]}>
+        <torusGeometry args={[rimRadius, 0.018, 8, 40]} />
+        <meshStandardMaterial color={rear ? "#89958d" : "#a7b2a9"} metalness={0.82} roughness={0.28} />
       </mesh>
+      {[-0.055, 0.055].map((x) => (
+        <mesh key={`rim-${x}`} position={[x, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
+          <torusGeometry args={[rimRadius, 0.009, 6, 40]} />
+          <meshStandardMaterial color="#66736b" metalness={0.72} roughness={0.32} />
+        </mesh>
+      ))}
+
+      {/* Real wheel spokes sit in the wheel plane, on both sides of the hub. */}
+      {[-0.047, 0.047].flatMap((x, side) => spokeLines.map(({ index, y, z }) => {
+        const from = new Vector3(x, 0, 0);
+        const to = new Vector3(x, y * (rimRadius - 0.015), z * (rimRadius - 0.015));
+        const direction = to.clone().sub(from);
+        const midpoint = from.clone().add(to).multiplyScalar(0.5);
+        const quaternion = new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), direction.clone().normalize());
+        return (
+          <mesh key={`spoke-${side}-${index}`} position={midpoint} quaternion={quaternion}>
+            <cylinderGeometry args={[0.0035, 0.0035, direction.length(), 5]} />
+            <meshStandardMaterial color="#c0c9c1" metalness={0.8} roughness={0.3} />
+          </mesh>
+        );
+      }))}
+
+      {/* Axle and hub run across the bike, not along its direction of travel. */}
+      <mesh rotation={[0, 0, Math.PI / 2]} castShadow>
+        <cylinderGeometry args={[0.052, 0.052, 0.19, 16]} />
+        <meshStandardMaterial color="#89968d" metalness={0.82} roughness={0.25} />
+      </mesh>
+      {[-0.105, 0.105].map((x) => (
+        <mesh key={`cap-${x}`} position={[x, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
+          <cylinderGeometry args={[0.034, 0.034, 0.018, 12]} />
+          <meshStandardMaterial color={METAL} metalness={0.85} roughness={0.22} />
+        </mesh>
+      ))}
     </group>
   );
 }
@@ -92,8 +152,8 @@ export default function Bike({ body }: { body: React.RefObject<RapierRigidBody |
     visual.current.rotation.x += (targetPitch - visual.current.rotation.x) * (1 - Math.exp(-5 * dt));
 
     const spin = speed * dt * 3.1;
-    if (frontWheel.current) frontWheel.current.rotation.z -= spin;
-    if (rearWheel.current) rearWheel.current.rotation.z -= spin;
+    if (frontWheel.current) frontWheel.current.rotation.x -= spin;
+    if (rearWheel.current) rearWheel.current.rotation.x -= spin;
     if (crank.current && speed > 0.25 && !airborne) crank.current.rotation.z -= spin * 0.72;
     if (rider.current) {
       const bob = airborne ? 0.025 : Math.sin(position.z * 2.8) * Math.min(0.018, speed * 0.0012);

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
-import { Environment, Sky } from "@react-three/drei";
+import { Environment } from "@react-three/drei";
 import { Physics, RigidBody, CuboidCollider, type RapierRigidBody } from "@react-three/rapier";
 import { Group, Vector3 } from "three";
 import Bike from "./Bike";
@@ -265,11 +265,11 @@ export default function GameScene({
 
   return (
     <>
-      <color attach="background" args={["#c7d4b5"]} />
-      <Sky sunPosition={[4, 8, -10]} turbidity={7} rayleigh={2} />
-      <ambientLight intensity={1.25} />
-      <directionalLight position={[5, 12, 6]} intensity={2.0} castShadow={quality === "high"} shadow-mapSize={quality === "high" ? [1536, 1536] : [512, 512]} />
-      <Environment preset="apartment" />
+      <color attach="background" args={["#43bdf0"]} />
+      <fog attach="fog" args={["#a9dce8", 58, 160]} />
+      <ambientLight intensity={0.9} />
+      <directionalLight position={[-8, 14, 5]} intensity={2.5} castShadow={quality === "high"} shadow-mapSize={quality === "high" ? [1536, 1536] : [512, 512]} />
+      <Environment preset="park" />
       <Physics gravity={[0, GAME_CONFIG.gravity, 0]}>
         <TrackEnvironment />
         <RigidBody type="fixed" colliders={false} position={[0, -0.15, 0]}>

@@ -21,10 +21,10 @@ export default function HomePage() {
           <h1>Small bike.<br /><span>Giant world.</span></h1>
           <p className="hero-description">
             Find your flow, clear the obstacles and keep the wheels turning.
-            This is your first ride through the Pocket Pedal bedroom course.
+            This is your first ride through a miniature backyard garden course.
           </p>
           <div className="hero-tags">
-            <span>01 / THE BEDROOM</span>
+            <span>01 / THE GARDEN</span>
             <span>ARCADE BMX</span>
             <span>SOLO RIDE</span>
           </div>

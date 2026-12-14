@@ -46,7 +46,7 @@ export default function GameHud({
   const title = snapshot.status === "ready" ? "Ready to ride?"
     : snapshot.status === "crashed" ? "Wipeout!"
       : snapshot.status === "finished" ? "Course complete!" : "Ride paused";
-  const message = snapshot.status === "ready" ? "Pedal through the stationery, hit the ramps and collect all five gears."
+  const message = snapshot.status === "ready" ? "Ride the garden track, hit the dirt jumps and collect all five gears."
     : snapshot.status === "crashed" ? "That landing didn't go to plan. Take another run."
       : snapshot.status === "finished" ? "You made it across the bedroom course. Nice riding."
         : "Your run is paused. Adjust your settings or jump back in.";
@@ -78,7 +78,7 @@ export default function GameHud({
       {overlayVisible && countdown === 0 && (
         <div className="game-overlay">
           <div className="overlay-panel">
-            <p className="overlay-kicker">POCKET PEDAL / THE BEDROOM RUN</p>
+            <p className="overlay-kicker">POCKET PEDAL / THE GARDEN RUN</p>
             <h2>{title}</h2>
             <p>{message}</p>
             {snapshot.status !== "paused" && (
