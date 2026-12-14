@@ -31,7 +31,7 @@
 - [ ] Profile draw calls and GPU frame time on desktop and a mid-range mobile device.
 - [ ] Browser-playtest obstacle spacing, ramp collision, gear pickup reach and finish trigger; tune from real gameplay.
 
-## Build 04 — Competition integrity (design specification complete; implementation pending)
+## Build 04 — Competition integrity (design specification complete)
 - [x] Choose the MVP race-result trust model: trusted game verifier signs validated run data; disclose this central trust assumption.
 - [x] Define the private strategy: one encrypted boost-window choice (Launch / Flow / Finish).
 - [x] Define deterministic score formula, fixed 15% selected-sector bonus, bounds and draw rule.
@@ -42,15 +42,18 @@
 - [ ] Implement and review the game verifier; no prize-bearing mode until this exists.
 - [ ] Review the rules against current official Zama FHEVM capabilities before committing to implementation details.
 
-## Build 05 — Zama confidential duel
-- [ ] Read the current official Zama FHEVM docs and maintained examples.
-- [ ] Pin compatible Solidity library, Hardhat plugin, SDK and Sepolia network versions.
-- [ ] Implement encrypted strategy submission and proof validation.
-- [ ] Implement FHE evaluation and access permissions.
-- [ ] Implement verified result reveal / decryption proof flow.
-- [ ] Add tests for invalid proofs, access control, duplicate submissions, wrong phase, ties and result finalisation.
-- [ ] Add frontend wallet connection and transaction lifecycle.
-- [ ] Test with two independent wallets on Sepolia.
+## Build 05 — Zama confidential duel (contract implementation added; verification pending)
+- [x] Read current official Zama FHEVM docs and maintained template/examples.
+- [x] Pin compatible Solidity library, Hardhat plugin and Solidity compiler versions.
+- [x] Implement encrypted strategy submission with `FHE.fromExternal` input-proof validation.
+- [x] Implement EIP-712 verifier attestations, domain separation, immutable course metadata, deadlines and per-player/per-match run-nonce replay protection.
+- [x] Implement encrypted score evaluation, encrypted comparison and FHE access permissions.
+- [x] Implement public outcome reveal using `FHE.makePubliclyDecryptable` and `FHE.checkSignatures`.
+- [x] Add Hardhat mock-runtime tests for invited players, course-bound verifier signatures, score bounds, draw/invalid strategy outcomes, result reveal and deadline cancellation/forfeit.
+- [ ] Install dependencies and run contract compile/tests; npm install timed out in the build environment.
+- [ ] Confirm the supported generic custom-contract browser SDK flow; implement wallet connection, encrypted-input generation and transaction lifecycle (the new SDK quick start is currently token-focused).
+- [ ] Implement the trusted race-verifier backend and key management.
+- [ ] Test with two independent wallets on real Zama-enabled Sepolia.
 
 ## Build 06 — Release readiness
 - [ ] Deploy contract to Sepolia and verify source where supported.

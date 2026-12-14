@@ -9,7 +9,8 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "contracts:compile": "npm --prefix contracts run compile",
-    "contracts:test": "npm --prefix contracts test"
+    "contracts:test": "npm --prefix contracts test",
+    "contracts:install": "npm --prefix contracts install"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.6",

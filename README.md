@@ -4,7 +4,7 @@
 
 POCKET PEDAL is a browser-based 3D BMX arcade game concept. Ride a miniature BMX through oversized everyday environments, build momentum, jump obstacles, land cleanly and collect rewards. The project is being designed to include a Zama FHE-powered confidential competitive mode.
 
-> Current status: playable prototype foundation with Build 01–03 gameplay work and a completed Build 04 competition-integrity specification. The verifier service and Zama confidential duel are not yet implemented or audited.
+> Current status: gameplay prototype foundation plus a Build 05 Zama FHEVM duel contract implementation. Contract compilation, local FHE tests, frontend wallet/encryption integration, verifier service and Sepolia deployment remain pending. The contract is unaudited.
 
 ## Product direction
 
@@ -22,7 +22,7 @@ POCKET PEDAL is a browser-based 3D BMX arcade game concept. Ride a miniature BMX
 - Rapier physics through `@react-three/rapier`
 - Tailwind-free CSS modules/global CSS for a lightweight custom game HUD
 - Solidity + Hardhat in the isolated `contracts/` workspace
-- Zama FHEVM integration to be added after confirming the current SDK, network and contract APIs from official documentation
+- Zama FHEVM Solidity `0.11.1` and Hardhat plugin `0.4.2` (exact versions) in the isolated contracts workspace
 
 ## Repository structure
 
@@ -33,6 +33,9 @@ pocket-pedal/
 │   │   └── PocketPedalDuel.sol
 │   ├── test/
 │   │   └── PocketPedalDuel.test.ts
+│   ├── scripts/
+│   │   └── deploy.ts
+│   ├── README.md
 │   ├── hardhat.config.ts
 │   └── package.json
 ├── docs/
@@ -101,7 +104,7 @@ npm run compile
 npm test
 ```
 
-The contract is intentionally a domain/API skeleton. It does not claim to perform FHE yet. The next engineering step is to implement it using the current official Zama FHEVM Solidity library and supported Sepolia deployment workflow. See [`docs/ZAMA_INTEGRATION.md`](docs/ZAMA_INTEGRATION.md).
+Build 05 replaces the contract skeleton with an FHEVM implementation: encrypted boost-window inputs, EIP-712 verifier attestations, encrypted score comparison and proof-verified public result reveal. Install and test this workspace separately; the browser wallet/encryption flow and trusted verifier service are not wired yet. See [`docs/ZAMA_INTEGRATION.md`](docs/ZAMA_INTEGRATION.md).
 
 ## Implementation status
 
@@ -116,7 +119,9 @@ The contract is intentionally a domain/API skeleton. It does not claim to perfor
 | Proper bike/rider model and animations | Planned |
 | Level progression / garage | Planned |
 | Shadow Duel matchmaking | Planned |
-| Zama FHE contract | Interface/design stage |
+| Zama FHE contract | Build 05 implementation added; compile/test pending |
+| Frontend encrypted duel flow | Not yet wired |
+| Trusted race verifier | Not yet implemented |
 | Sepolia deployment | Not yet done |
 
 ## Security and fairness notes
@@ -154,3 +159,10 @@ The geometry and obstacle placement are still a first-pass level layout. The gam
 ### Build 04 — competition integrity design
 
 Build 04 defines the Shadow Duel confidentiality and fairness model. Each player privately chooses one boost window (Launch, Flow or Finish). A trusted game verifier validates the run and signs bounded base/sector scores; Zama FHE is intended to evaluate the encrypted choice against those public scores, compare encrypted final scores and reveal only win/loss/draw. The verifier is an explicit trust assumption: FHE does not prove honest gameplay. Full rules, data classification and threat model are in `docs/COMPETITION_RULES.md`, `docs/DATA_CLASSIFICATION.md` and `docs/THREAT_MODEL.md`. No FHE integration, verifier service, wallet flow or prize-bearing competition is implemented yet.
+
+
+### Build 05 — Zama confidential duel contract
+
+Build 05 replaces the non-FHE contract skeleton with a Zama FHEVM contract. Players submit encrypted boost-window selections (`Launch`, `Flow`, `Finish`) alongside EIP-712 verifier-signed base and three sector scores. The contract validates encrypted input proofs, computes `baseScore + floor(selectedSectorScore * 15 / 100)` and compares the scores under FHE. Only the final outcome is publicly decryptable. A caller must submit the Zama KMS decryption proof, which the contract checks with `FHE.checkSignatures`, before the winner is recorded.
+
+The contract workspace follows the maintained Zama Hardhat template's compatible package line (`@fhevm/solidity` `0.11.1`, `@fhevm/hardhat-plugin` `0.4.2`, Solidity `0.8.27`). It also binds each verifier attestation to the match's immutable course ID/version/seed and supports deadline-based cancellation/forfeit. Dependency installation timed out in the build environment, so contract compilation and tests have not been run. The local FHEVM mock tests are not a substitute for real Sepolia testing. The frontend SDK flow, race-verifier backend, verifier key management and deployment are still outstanding. Do not use this unaudited contract for funds or prizes.

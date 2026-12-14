@@ -1,6 +1,6 @@
 # POCKET PEDAL — Shadow Duel Threat Model
 
-**Status:** Build 04 design decision. The system is not yet implemented, audited or safe for prizes.
+**Status:** Build 04 design plus Build 05 contract implementation. The contract is not yet compiled/tested in this environment, audited or safe for prizes.
 
 ## Assets to protect
 
@@ -34,7 +34,7 @@
 
 **Threat:** Reuse an old valid run or signature, or submit it for another player/course/chain/contract.
 
-**Control:** Bind signatures to `chainId`, contract address, match ID, player, course ID/version, seed, run nonce, score fields and expiry. Consume each nonce once and enforce one submission per player slot.
+**Control:** The implemented EIP-712 domain binds `chainId` and contract address; the signed payload binds match ID, player, course ID, course version, deterministic course seed, base score, all three sector scores, run nonce and attestation expiry. The contract also stores the course parameters immutably on the match. A run nonce is consumed once per player per match, and each player slot accepts one submission.
 
 ### Strategy disclosure
 
@@ -48,7 +48,7 @@
 
 **Threat:** Submit an invalid proof or a value outside the allowed `[0,2]` range.
 
-**Control:** Use the official FHEVM external input validation flow and perform the range check within the confidential computation. Never trust a client-side range check. The implementation must use current library APIs rather than guessed signatures.
+**Control:** The Build 05 contract uses `FHE.fromExternal` with the supplied input proof and checks the encrypted value against the allowed `[0,2]` range inside FHE computation. Invalid values are mapped to an explicit invalid-strategy result. Never trust a client-side range check.
 
 ### Duplicate submission / lifecycle race
 
@@ -60,7 +60,7 @@
 
 **Threat:** A verifier or player disappears and a match remains pending forever.
 
-**Control:** Fixed join and submission deadlines, explicit cancellation/forfeit rules and no hidden tie-breakers. Do not reveal the active player's private strategy when the opponent forfeits.
+**Control:** The contract enforces a match submission deadline and exposes permissionless expiry. If neither player submits, the match is cancelled; if exactly one submits, that player wins by forfeit. The private strategy is not decrypted during expiry. The trusted verifier service still needs operational availability and monitoring.
 
 ### Front-running / transaction observation
 
@@ -72,7 +72,7 @@
 
 **Threat:** A caller supplies a fabricated winner or invalid decryption proof.
 
-**Control:** The contract must only accept the supported Zama decryption-proof flow for the encrypted comparison result. Never accept a caller-supplied plaintext winner without proof validation.
+**Control:** The Build 05 contract marks the encrypted outcome publicly decryptable and calls `FHE.checkSignatures` against the exact stored handle before recording the decoded outcome. Never accept a caller-supplied plaintext winner without proof validation.
 
 ## Explicit non-goals for MVP
 
