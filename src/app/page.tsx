@@ -1,4 +1,5 @@
 import GameCanvas from "@/components/game/GameCanvas";
+import DuelConsole from "@/components/duel/DuelConsole";
 
 export default function HomePage() {
   return (
@@ -40,6 +41,8 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      <DuelConsole />
 
       <footer className="footer">
         <span>POCKET PEDAL © 2026</span>

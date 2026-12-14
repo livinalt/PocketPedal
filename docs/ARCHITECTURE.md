@@ -60,3 +60,10 @@ See [`DATA_CLASSIFICATION.md`](./DATA_CLASSIFICATION.md) for the complete data m
 ## Build 05 implementation boundary
 
 The contract implementation lives in `contracts/contracts/PocketPedalDuel.sol`. It uses the Zama Solidity library and a configured trusted verifier address. The Next.js frontend does not yet generate encrypted inputs or call the contract; isolate that work in a future `src/features/confidential-duel/` module. The race verifier service is also not implemented.
+
+
+## Build 06 — Duel integration boundary
+
+The web app now connects an injected wallet on Sepolia and can call `createMatch` on the configured duel contract. A server-only API route can sign EIP-712 run attestations for an authenticated verifier service. This route is not itself a game verifier: the upstream service must validate run evidence, check the on-chain match parameters/status and derive bounded scores before requesting a signature. Browser clients must never receive the verifier service token or signing key.
+
+The custom FHEVM strategy encryption and public-decryption client remains isolated as a future integration task. The deprecated Relayer SDK and archived React template are not added as dependencies.

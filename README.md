@@ -166,3 +166,8 @@ Build 04 defines the Shadow Duel confidentiality and fairness model. Each player
 Build 05 replaces the non-FHE contract skeleton with a Zama FHEVM contract. Players submit encrypted boost-window selections (`Launch`, `Flow`, `Finish`) alongside EIP-712 verifier-signed base and three sector scores. The contract validates encrypted input proofs, computes `baseScore + floor(selectedSectorScore * 15 / 100)` and compares the scores under FHE. Only the final outcome is publicly decryptable. A caller must submit the Zama KMS decryption proof, which the contract checks with `FHE.checkSignatures`, before the winner is recorded.
 
 The contract workspace follows the maintained Zama Hardhat template's compatible package line (`@fhevm/solidity` `0.11.1`, `@fhevm/hardhat-plugin` `0.4.2`, Solidity `0.8.27`). It also binds each verifier attestation to the match's immutable course ID/version/seed and supports deadline-based cancellation/forfeit. Dependency installation timed out in the build environment, so contract compilation and tests have not been run. The local FHEVM mock tests are not a substitute for real Sepolia testing. The frontend SDK flow, race-verifier backend, verifier key management and deployment are still outstanding. Do not use this unaudited contract for funds or prizes.
+
+
+## Build 06 — Shadow Duel integration foundation
+
+Build 06 adds Sepolia wallet connection, on-chain duel creation, a public deployment-configuration endpoint, and a server-only EIP-712 attestation signing endpoint. It does not yet submit encrypted strategies or finalize FHE decryption proofs. See `docs/BUILD_06_INTEGRATION.md` for setup, security boundaries and manual tests.

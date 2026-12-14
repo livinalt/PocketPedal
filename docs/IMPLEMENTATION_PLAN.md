@@ -55,13 +55,26 @@
 - [ ] Implement the trusted race-verifier backend and key management.
 - [ ] Test with two independent wallets on real Zama-enabled Sepolia.
 
-## Build 06 — Release readiness
-- [ ] Deploy contract to Sepolia and verify source where supported.
-- [ ] Deploy frontend to Vercel.
-- [ ] Publish contract address, chain ID and demo URL.
-- [ ] Record a real gameplay demo and explain the FHE design.
-- [ ] Document known limitations and security assumptions.
-- [ ] Add contributor-friendly issues and labels.
+## Build 06 — Shadow Duel integration foundation (implemented; runtime verification pending)
+- [x] Add injected-wallet connection and Ethereum Sepolia network enforcement.
+- [x] Add on-chain `createMatch` flow and match ID extraction from the `MatchCreated` event.
+- [x] Add a public endpoint for contract/verifier deployment configuration.
+- [x] Add an authenticated server-only EIP-712 attestation signing endpoint with field/range/expiry validation.
+- [x] Keep verifier private key and service token out of browser bundles and document the trust boundary.
+- [x] Add a Shadow Duel console with explicit pending capability indicators and testnet-only disclaimer.
+- [ ] Install dependencies and run frontend typecheck, lint and production build.
+- [ ] Deploy contract to Sepolia and configure the frontend.
+- [ ] Implement a real authoritative run-evidence validator; do not sign client-supplied scores.
+- [ ] Implement encrypted strategy input and public-decryption proof handling using a currently maintained, supported Zama custom-contract client path.
+- [ ] Complete a two-wallet Sepolia end-to-end test.
+
+## Build 07 — End-to-end confidential duel
+- [ ] Integrate the supported Zama FHEVM browser encryption/decryption client.
+- [ ] Connect encrypted strategy submission to `submitStrategy`.
+- [ ] Retrieve the encrypted outcome, request public decryption and submit the proof to `finalizeResult`.
+- [ ] Implement the authoritative race replay/verification service and secure signer operations.
+- [ ] Run adversarial tests and a full two-wallet Sepolia duel.
+- [ ] Prepare release evidence, gameplay video and contributor documentation.
 
 ## Definition of done for the first playable slice
 - A visitor can start a ride without connecting a wallet.
