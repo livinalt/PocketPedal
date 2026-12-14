@@ -1,1 +1,136 @@
-# PocketPedal
+# POCKET PEDAL
+
+**Small bike. Giant world. Big challenges.**
+
+POCKET PEDAL is a browser-based 3D BMX arcade game concept. Ride a miniature BMX through oversized everyday environments, build momentum, jump obstacles, land cleanly and collect rewards. The project is being designed to include a Zama FHE-powered confidential competitive mode.
+
+> Current status: starter scaffold. The 3D scene and local control loop are the first playable foundation. The confidential duel is an integration target, not yet implemented or audited.
+
+## Product direction
+
+- **Genre:** casual 3D BMX arcade / stunt runner
+- **Camera:** third-person follow camera
+- **First environment:** oversized bedroom / desktop obstacle course
+- **Bike:** BMX
+- **Core loop:** accelerate → navigate → jump → land → collect → improve score
+- **Modes planned:** Solo Ride and Shadow Duel (confidential competition)
+
+## Tech stack
+
+- Next.js App Router + React + TypeScript
+- Three.js through React Three Fiber and Drei
+- Rapier physics through `@react-three/rapier`
+- Tailwind-free CSS modules/global CSS for a lightweight custom game HUD
+- Solidity + Hardhat in the isolated `contracts/` workspace
+- Zama FHEVM integration to be added after confirming the current SDK, network and contract APIs from official documentation
+
+## Repository structure
+
+```text
+pocket-pedal/
+├── contracts/                 # Isolated Solidity / Hardhat workspace
+│   ├── contracts/
+│   │   └── PocketPedalDuel.sol
+│   ├── test/
+│   │   └── PocketPedalDuel.test.ts
+│   ├── hardhat.config.ts
+│   └── package.json
+├── docs/
+│   ├── GAME_DESIGN.md
+│   ├── ARCHITECTURE.md
+│   ├── IMPLEMENTATION_PLAN.md
+│   └── ZAMA_INTEGRATION.md
+├── public/
+│   └── favicon.svg
+├── src/
+│   ├── app/
+│   │   ├── globals.css
+│   │   ├── layout.tsx
+│   │   └── page.tsx
+│   ├── components/
+│   │   ├── game/
+│   │   │   ├── GameCanvas.tsx
+│   │   │   ├── GameScene.tsx
+│   │   │   ├── Bike.tsx
+│   │   │   ├── TrackEnvironment.tsx
+│   │   │   └── GameHud.tsx
+│   │   └── ui/
+│   │       └── ControlHint.tsx
+│   ├── hooks/
+│   │   └── useGameInput.ts
+│   ├── lib/
+│   │   ├── game-config.ts
+│   │   └── scoring.ts
+│   └── types/
+│       └── game.ts
+└── .env.example
+```
+
+## Run locally
+
+Requirements: Node.js 20.9+ and npm.
+
+```bash
+npm install
+cp .env.example .env.local
+npm run dev
+```
+
+Open http://localhost:3000.
+
+## Controls
+
+- **W / Arrow Up:** accelerate
+- **S / Arrow Down:** brake
+- **A / D or Left / Right:** lean / steer
+- **Space:** jump
+- **R:** restart run
+
+The current scaffold uses a simple arcade movement model to establish the feel and input loop. It is not final bicycle simulation. Tune handling only after the first playable loop is stable.
+
+## Build 01 update
+
+Build 01 adds start/pause/restart/finish states with simulation gating, keyboard and touch controls, a longer bedroom desk course, ramps, gear collectibles with pickup tracking, and HUD feedback. This is still a prototype: the rider is placeholder geometry and the physics/collision feel needs browser playtesting.
+
+## Contracts workspace
+
+```bash
+cd contracts
+npm install
+npm run compile
+npm test
+```
+
+The contract is intentionally a domain/API skeleton. It does not claim to perform FHE yet. The next engineering step is to implement it using the current official Zama FHEVM Solidity library and supported Sepolia deployment workflow. See [`docs/ZAMA_INTEGRATION.md`](docs/ZAMA_INTEGRATION.md).
+
+## Implementation status
+
+| Area | Status |
+|---|---|
+| Next.js app shell | Scaffolded |
+| 3D scene foundation | Scaffolded |
+| Third-person camera | Scaffolded |
+| Basic bike movement and controls | Build 01 foundation |
+| Obstacles and ramps | Build 01 starter course |
+| Mobile controls | Build 01 pointer controls |
+| Proper bike/rider model and animations | Planned |
+| Level progression / garage | Planned |
+| Shadow Duel matchmaking | Planned |
+| Zama FHE contract | Interface/design stage |
+| Sepolia deployment | Not yet done |
+
+## Security and fairness notes
+
+Do not treat client-side score calculation as authoritative for a prize-bearing competition. Before enabling public competitive play, define a verifiable race-result mechanism, replay/anti-cheat assumptions, and what data is public versus confidential. Never put private keys in frontend environment variables. Do not emit confidential strategy selections or decrypted private values in public events.
+
+## Contribution workflow
+
+1. Create a branch for one scoped task.
+2. Keep gameplay simulation separate from wallet/contract code.
+3. Add tests for deterministic scoring and contract state transitions.
+4. Run `npm run typecheck` and `npm run build`.
+5. Update the relevant docs when game rules or confidentiality assumptions change.
+
+## License
+
+TBD. Choose a license before accepting external contributions.

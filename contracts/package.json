@@ -1,0 +1,15 @@
+{
+  "name": "pocket-pedal-contracts",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^6.1.0",
+    "hardhat": "^2.27.0",
+    "typescript": "^5.9.3",
+    "ts-node": "^10.9.2"
+  }
+}
