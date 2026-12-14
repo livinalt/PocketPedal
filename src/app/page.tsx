@@ -30,7 +30,7 @@ export default function HomePage() {
         <div className="game-frame">
           <div className="game-frame-top">
             <span><i className="live-dot" /> LIVE COURSE</span>
-            <span>PROTOTYPE BUILD 0.1</span>
+            <span>PROTOTYPE BUILD 0.3</span>
           </div>
           <GameCanvas />
           <div className="game-frame-bottom">

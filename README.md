@@ -142,3 +142,10 @@ TBD. Choose a license before accepting external contributions.
 The current rider is an original procedural Three.js model built from simple geometry. It includes a BMX frame, fork, cockpit, saddle, wheels, hubs, spokes and a low-poly rider silhouette. Runtime animation adds wheel spin, rider movement, bike lean and airborne pitch. The controller now uses speed-sensitive steering, reduced air steering, a speed-weighted bunny hop and a small landing score bonus. Touch controls include braking as well as steering, jump and pedal.
 
 This is still a gameplay prototype: it does not yet include a skinned/rigged character, authored animation clips, realistic wheel suspension, audio or a final art-quality bike asset. Those decisions should follow browser playtesting rather than be presented as finished features.
+
+
+### Build 03 — bedroom course and game loop polish
+
+Build 03 expands the starter desk track into a miniature bedroom desktop course with a desk mat, side rails, oversized stationery landmarks, three ramps, three book obstacles and two eraser obstacles. The course now has a start and finish gate, a short 3-2-1 start countdown, glowing animated gear pickups with a simple synthesized pickup chime, and a pause settings panel with sound and graphics-quality controls. Balanced graphics are the default; High enables stronger shadow quality and a higher device-pixel-ratio ceiling.
+
+The geometry and obstacle placement are still a first-pass level layout. The game has not yet been browser-playtested in this environment, so ramp collision, obstacle difficulty, mobile frame rate and the finish trigger must be checked before treating the course as release-ready. Audio is limited to the collectible pickup cue; there is no music or full soundscape yet.

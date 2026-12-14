@@ -21,13 +21,15 @@
 - [ ] Add wheel suspension / contact tuning, a stronger crash response and obstacle-aware camera positioning after browser playtesting.
 - [ ] Install dependencies and run typecheck, lint, production build and browser playtest.
 
-## Build 03 — Complete the bedroom course
-- [ ] Build a coherent desk / bedroom set with convincing miniature scale.
-- [ ] Add 5–8 readable obstacles and 2–3 varied ramps.
-- [ ] Add collectible pickup effects and sound.
-- [ ] Add start countdown, finish gate and results panel.
-- [ ] Add pause menu, audio settings and graphics quality options.
-- [ ] Profile and optimise draw calls, shadows and texture sizes.
+## Build 03 — Complete the bedroom course (implemented; runtime verification pending)
+- [x] Build a coherent oversized desktop course with a desk mat, desk legs, side rails and stationery landmarks.
+- [x] Add eight readable course features: three ramps, three book obstacles and two eraser obstacles.
+- [x] Add animated glowing gear pickups with light accents and a pickup chime.
+- [x] Add a 3-2-1 start countdown, visible start/finish gates and a results state.
+- [x] Add a pause settings panel with sound toggle and balanced/high graphics options.
+- [x] Add a balanced default graphics profile and a higher-quality shadow / DPR profile.
+- [ ] Profile draw calls and GPU frame time on desktop and a mid-range mobile device.
+- [ ] Browser-playtest obstacle spacing, ramp collision, gear pickup reach and finish trigger; tune from real gameplay.
 
 ## Build 04 — Define competition integrity
 - [ ] Decide how race results are validated.

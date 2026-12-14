@@ -36,6 +36,13 @@ function Gear({ position, collected }: { position: [number, number, number]; col
         <cylinderGeometry args={[0.08, 0.08, 0.12, 12]} />
         <meshStandardMaterial color="#f4f6d8" metalness={0.5} />
       </mesh>
+      <pointLight color="#c5f36b" intensity={0.8} distance={2.2} />
+      {[0, 1, 2, 3].map((index) => (
+        <mesh key={index} position={[Math.cos(index * Math.PI / 2) * 0.48, Math.sin(index * Math.PI / 2) * 0.48, 0]}>
+          <sphereGeometry args={[0.045, 8, 8]} />
+          <meshBasicMaterial color="#f0ffc8" />
+        </mesh>
+      ))}
     </group>
   );
 }
@@ -237,18 +244,23 @@ export default function GameScene({
   onSnapshot,
   onResetReady,
   started,
-  paused
+  paused,
+  quality,
+  onPickupSound
 }: {
   input: React.RefObject<GameInput>;
   onSnapshot: (snapshot: GameSnapshot) => void;
   onResetReady: (reset: () => void) => void;
   started: boolean;
   paused: boolean;
+  quality: "balanced" | "high";
+  onPickupSound: () => void;
 }) {
   const [collected, setCollected] = useState<number[]>([]);
   const handleCollect = useCallback((index: number) => {
     setCollected((current) => current.includes(index) ? current : [...current, index]);
-  }, []);
+    onPickupSound();
+  }, [onPickupSound]);
   const clearCollectibles = useCallback(() => setCollected([]), []);
 
   return (
@@ -256,7 +268,7 @@ export default function GameScene({
       <color attach="background" args={["#c7d4b5"]} />
       <Sky sunPosition={[4, 8, -10]} turbidity={7} rayleigh={2} />
       <ambientLight intensity={1.25} />
-      <directionalLight position={[5, 12, 6]} intensity={2.0} castShadow shadow-mapSize={[1024, 1024]} />
+      <directionalLight position={[5, 12, 6]} intensity={2.0} castShadow={quality === "high"} shadow-mapSize={quality === "high" ? [1536, 1536] : [512, 512]} />
       <Environment preset="apartment" />
       <Physics gravity={[0, GAME_CONFIG.gravity, 0]}>
         <TrackEnvironment />
