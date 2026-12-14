@@ -11,12 +11,15 @@
 - [ ] Playtest physics, collision and course traversal in a browser.
 - [ ] Tune bike dimensions, camera and ramp collision based on playtest.
 
-## Build 02 — Bike feel and character quality
-- [ ] Replace procedural placeholder bike/rider with an original or properly licensed GLB.
-- [ ] Add rider rig and pedal / lean / jump / landing animations.
-- [ ] Improve wheel contact, traction, suspension feel and air control.
-- [ ] Add readable crash response, respawn and landing feedback.
-- [ ] Add camera look-ahead and obstacle-aware camera positioning.
+## Build 02 — Bike feel and character quality (implemented; runtime verification pending)
+- [x] Replace the blocky placeholder with an original procedural BMX frame, fork, cockpit, wheels, hubs, spokes, saddle and rider silhouette.
+- [x] Add procedural wheel spin, rider movement, bike lean and airborne pitch.
+- [x] Improve speed-sensitive steering, traction damping, bunny-hop response and reduced air steering.
+- [x] Add a small score reward for controlled landings and mobile braking.
+- [x] Adjust the follow camera based on riding speed.
+- [ ] Replace the procedural rider with a properly rigged original or licensed GLB and authored animation clips.
+- [ ] Add wheel suspension / contact tuning, a stronger crash response and obstacle-aware camera positioning after browser playtesting.
+- [ ] Install dependencies and run typecheck, lint, production build and browser playtest.
 
 ## Build 03 — Complete the bedroom course
 - [ ] Build a coherent desk / bedroom set with convincing miniature scale.

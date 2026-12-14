@@ -64,6 +64,9 @@ function RiderController({
   const status = useRef<GameSnapshot["status"]>("ready");
   const startZ = useRef(1);
   const snapshotTimer = useRef(0);
+  const airtime = useRef(0);
+  const previousGrounded = useRef(true);
+  const landingBonus = useRef(0);
   const collected = useRef(new Set<number>());
   const { camera } = useThree();
 
@@ -76,6 +79,9 @@ function RiderController({
     startZ.current = 1;
     previousJump.current = false;
     jumpCooldown.current = 0;
+    airtime.current = 0;
+    previousGrounded.current = true;
+    landingBonus.current = 0;
     collected.current.clear();
     onClearCollectibles();
     onSnapshot({ distance: 0, speed: 0, score: 0, collectibles: 0, status: "ready", airtime: 0 });
@@ -117,7 +123,7 @@ function RiderController({
         onSnapshot({
           distance,
           speed: 0,
-          score: Math.floor(distance * 2 + collected.current.size * 100),
+          score: Math.floor(distance * 2 + collected.current.size * 100 + landingBonus.current),
           collectibles: collected.current.size,
           status: "paused",
           airtime: 0
@@ -139,12 +145,15 @@ function RiderController({
       }
 
       const steer = Number(controls.right) - Number(controls.left);
-      velocity.x += steer * GAME_CONFIG.steering * dt;
-      velocity.x *= Math.pow(0.92, dt * 60);
-      velocity.x = Math.max(-5.2, Math.min(5.2, velocity.x));
+      const speed = Math.abs(velocity.z);
+      const steerAuthority = grounded ? 1 : 0.42;
+      const lateralTarget = steer * Math.min(5.1, 2.2 + speed * 0.17) * steerAuthority;
+      velocity.x += (lateralTarget - velocity.x) * Math.min(1, dt * (grounded ? 5.8 : 1.7));
+      velocity.x = Math.max(-5.4, Math.min(5.4, velocity.x));
 
       if (controls.jump && !previousJump.current && grounded && jumpCooldown.current <= 0) {
-        velocity.y = GAME_CONFIG.jumpImpulse;
+        // A speed-weighted bunny hop: easy to trigger, with a little more lift when moving.
+        velocity.y = GAME_CONFIG.jumpImpulse * (0.82 + Math.min(speed / GAME_CONFIG.maxSpeed, 1) * 0.22);
         jumpCooldown.current = 0.42;
       }
       previousJump.current = controls.jump;
@@ -165,6 +174,14 @@ function RiderController({
       rb.setLinvel({ x: 0, y: velocity.y, z: 0 }, true);
     }
 
+    if (!grounded) airtime.current += dt;
+    if (grounded && !previousGrounded.current && airtime.current >= 0.25) {
+      // Reward controlled airtime without making tricks or extra buttons mandatory.
+      landingBonus.current += Math.min(100, Math.floor(airtime.current * 45));
+    }
+    if (grounded) airtime.current = 0;
+    previousGrounded.current = grounded;
+
     const distance = Math.max(0, Math.min(60, Math.abs(position.z - startZ.current) * 0.8));
     GEAR_POSITIONS.forEach((gear, index) => {
       if (collected.current.has(index)) return;
@@ -184,17 +201,18 @@ function RiderController({
       onSnapshot({
         distance,
         speed: Math.abs(velocity.z),
-        score: Math.floor(distance * 2 + count * 100),
+        score: Math.floor(distance * 2 + count * 100 + landingBonus.current),
         collectibles: count,
         status: status.current,
-        airtime: grounded ? 0 : 1
+        airtime: airtime.current
       });
     }
 
-    const desired = new Vector3(position.x * 0.32, position.y + 3.4, position.z + 8.2);
-    cameraTarget.current.lerp(desired, 1 - Math.exp(-3.8 * dt));
+    const speedFactor = Math.min(1, Math.abs(velocity.z) / GAME_CONFIG.maxSpeed);
+    const desired = new Vector3(position.x * 0.28, position.y + 3.15 + speedFactor * 0.45, position.z + 8.1 + speedFactor * 1.1);
+    cameraTarget.current.lerp(desired, 1 - Math.exp(-3.4 * dt));
     camera.position.copy(cameraTarget.current);
-    camera.lookAt(position.x * 0.25, position.y + 0.45, position.z - 4.2);
+    camera.lookAt(position.x * 0.22, position.y + 0.38, position.z - 4.6);
   });
 
   return (

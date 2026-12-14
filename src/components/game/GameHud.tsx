@@ -124,6 +124,7 @@ export default function GameHud({
           <TouchButton label="▶" action="right" onAction={onAction} />
         </div>
         <div className="riding-controls">
+          <TouchButton label="BRAKE" action="brake" onAction={onAction} />
           <TouchButton label="JUMP" action="jump" onAction={onAction} className="jump-control" />
           <TouchButton label="PEDAL" action="accelerate" onAction={onAction} className="pedal-control" />
         </div>

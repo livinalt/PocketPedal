@@ -134,3 +134,11 @@ Do not treat client-side score calculation as authoritative for a prize-bearing 
 ## License
 
 TBD. Choose a license before accepting external contributions.
+
+## Current build status
+
+### Build 02 — BMX feel and character pass
+
+The current rider is an original procedural Three.js model built from simple geometry. It includes a BMX frame, fork, cockpit, saddle, wheels, hubs, spokes and a low-poly rider silhouette. Runtime animation adds wheel spin, rider movement, bike lean and airborne pitch. The controller now uses speed-sensitive steering, reduced air steering, a speed-weighted bunny hop and a small landing score bonus. Touch controls include braking as well as steering, jump and pedal.
+
+This is still a gameplay prototype: it does not yet include a skinned/rigged character, authored animation clips, realistic wheel suspension, audio or a final art-quality bike asset. Those decisions should follow browser playtesting rather than be presented as finished features.
