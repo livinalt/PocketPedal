@@ -12,6 +12,7 @@ const config: HardhatUserConfig = {
     version: "0.8.27",
     settings: {
       optimizer: { enabled: true, runs: 800 },
+      viaIR: true,
       evmVersion: "cancun",
       metadata: { bytecodeHash: "none" }
     }

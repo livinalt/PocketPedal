@@ -1,14 +1,15 @@
 import GameCanvas from "@/components/game/GameCanvas";
 import DuelConsole from "@/components/duel/DuelConsole";
+import Link from "next/link";
 
 export default function HomePage() {
   return (
     <main className="app-shell">
       <header className="topbar">
-        <a className="brand" href="/" aria-label="Pocket Pedal home">
+        <Link className="brand" href="/" aria-label="Pocket Pedal home">
           <span className="brand-mark">P</span>
           <span>POCKET<span className="brand-light">PEDAL</span></span>
-        </a>
+        </Link>
         <div className="topbar-meta">
           <span className="status-dot" /> PLAYABLE PROTOTYPE
         </div>

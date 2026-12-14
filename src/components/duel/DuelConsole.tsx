@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { BrowserProvider, Contract, isAddress, keccak256, toUtf8Bytes } from "ethers";
+import { BrowserProvider, Contract, isAddress, keccak256, toUtf8Bytes, type Log, type LogDescription } from "ethers";
 import { DUEL_ABI } from "@/lib/duel-abi";
 
 type DuelConfig = {
@@ -103,10 +103,10 @@ export default function DuelConsole() {
       setStatus("Transaction submitted. Waiting for Sepolia confirmation…");
       const receipt = await transaction.wait();
       const createdEvent = receipt?.logs
-        .map((log) => {
+        .map((log: Log) => {
           try { return contract.interface.parseLog(log); } catch { return null; }
         })
-        .find((event) => event?.name === "MatchCreated");
+        .find((event: LogDescription | null) => event?.name === "MatchCreated");
       const createdId = createdEvent?.args?.matchId?.toString();
       if (!createdId) throw new Error("Transaction confirmed, but MatchCreated event was not found.");
       setMatchId(createdId);

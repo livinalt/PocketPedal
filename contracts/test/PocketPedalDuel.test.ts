@@ -1,6 +1,6 @@
 import { expect } from "chai";
 import { ethers, fhevm } from "hardhat";
-import { loadFixture, time } from "@nomicfoundation/hardhat-network-helpers";
+import { time } from "@nomicfoundation/hardhat-network-helpers";
 
 const COURSE_ID = ethers.keccak256(ethers.toUtf8Bytes("pocket-pedal-bedroom-course"));
 const COURSE_VERSION = 1;
@@ -35,7 +35,9 @@ async function createDuel(
   alice: Awaited<ReturnType<typeof deployFixture>>["alice"],
   bob: Awaited<ReturnType<typeof deployFixture>>["bob"]
 ) {
-  const deadline = BigInt(Math.floor(Date.now() / 1000) + 3600);
+  const latestBlock = await ethers.provider.getBlock("latest");
+  if (!latestBlock) throw new Error("Could not read the latest block timestamp.");
+  const deadline = BigInt(latestBlock.timestamp + 3600);
   await contract.connect(alice).createMatch(bob.address, COURSE_ID, COURSE_VERSION, COURSE_SEED, deadline);
   return deadline;
 }
@@ -49,7 +51,9 @@ async function signRunAttestation(
   overrides: { courseId?: string; courseVersion?: number; courseSeed?: number; runNonce?: number; validUntil?: bigint } = {}
 ) {
   const network = await ethers.provider.getNetwork();
-  const validUntil = overrides.validUntil ?? BigInt(Math.floor(Date.now() / 1000) + 1800);
+  const latestBlock = await ethers.provider.getBlock("latest");
+  if (!latestBlock) throw new Error("Could not read the latest block timestamp.");
+  const validUntil = overrides.validUntil ?? BigInt(latestBlock.timestamp + 1800);
   const runNonce = overrides.runNonce ?? 1;
   const domain = {
     name: "PocketPedalDuel",
@@ -124,7 +128,7 @@ describe("PocketPedalDuel FHE integration", function () {
   });
 
   it("creates a duel with immutable course metadata", async function () {
-    const { contract, alice, bob } = await loadFixture(deployFixture);
+    const { contract, alice, bob } = await deployFixture();
     const deadline = await createDuel(contract, alice, bob);
     const game = await contract.getPublicMatch(1);
 
@@ -138,7 +142,7 @@ describe("PocketPedalDuel FHE integration", function () {
   });
 
   it("rejects a player outside the invited duel", async function () {
-    const { contract, alice, bob, outsider } = await loadFixture(deployFixture);
+    const { contract, alice, bob, outsider } = await deployFixture();
     await createDuel(contract, alice, bob);
     const encrypted = await fhevm.createEncryptedInput(await contract.getAddress(), outsider.address).add8(0).encrypt();
     const attestation = await signRunAttestation(contract, outsider, outsider, 1n, {
@@ -163,7 +167,7 @@ describe("PocketPedalDuel FHE integration", function () {
   });
 
   it("computes the selected 15% sector boost and reveals only the winner", async function () {
-    const { contract, alice, bob, verifier } = await loadFixture(deployFixture);
+    const { contract, alice, bob, verifier } = await deployFixture();
     await createDuel(contract, alice, bob);
 
     // Alice: 100 base + floor(1,000 * 15 / 100) = 250.
@@ -184,7 +188,7 @@ describe("PocketPedalDuel FHE integration", function () {
   });
 
   it("resolves equal encrypted scores as a draw", async function () {
-    const { contract, alice, bob, verifier } = await loadFixture(deployFixture);
+    const { contract, alice, bob, verifier } = await deployFixture();
     await createDuel(contract, alice, bob);
     const sameScores = { base: 250, launch: 500, flow: 500, finish: 500 };
     await submit(contract, alice, verifier, 1n, 0, sameScores);
@@ -197,7 +201,7 @@ describe("PocketPedalDuel FHE integration", function () {
   });
 
   it("returns INVALID_STRATEGY for an encrypted choice outside 0..2", async function () {
-    const { contract, alice, bob, verifier } = await loadFixture(deployFixture);
+    const { contract, alice, bob, verifier } = await deployFixture();
     await createDuel(contract, alice, bob);
     const scores = { base: 100, launch: 500, flow: 500, finish: 500 };
     await submit(contract, alice, verifier, 1n, 3, scores);
@@ -209,7 +213,7 @@ describe("PocketPedalDuel FHE integration", function () {
   });
 
   it("rejects an attestation signed for a different course seed", async function () {
-    const { contract, alice, bob, verifier } = await loadFixture(deployFixture);
+    const { contract, alice, bob, verifier } = await deployFixture();
     await createDuel(contract, alice, bob);
     const encrypted = await fhevm.createEncryptedInput(await contract.getAddress(), alice.address).add8(0).encrypt();
     const attestation = await signRunAttestation(contract, verifier, alice, 1n,
@@ -222,7 +226,7 @@ describe("PocketPedalDuel FHE integration", function () {
   });
 
   it("rejects an invalid verifier signature", async function () {
-    const { contract, alice, bob, outsider } = await loadFixture(deployFixture);
+    const { contract, alice, bob, outsider } = await deployFixture();
     await createDuel(contract, alice, bob);
     const encrypted = await fhevm.createEncryptedInput(await contract.getAddress(), alice.address).add8(0).encrypt();
     const attestation = await signRunAttestation(contract, outsider, alice, 1n,
@@ -235,7 +239,7 @@ describe("PocketPedalDuel FHE integration", function () {
   });
 
   it("rejects an expired verifier attestation", async function () {
-    const { contract, alice, bob, verifier } = await loadFixture(deployFixture);
+    const { contract, alice, bob, verifier } = await deployFixture();
     await createDuel(contract, alice, bob);
     const encrypted = await fhevm.createEncryptedInput(await contract.getAddress(), alice.address).add8(0).encrypt();
     const expiredAt = BigInt(Math.floor(Date.now() / 1000) - 10);
@@ -249,7 +253,7 @@ describe("PocketPedalDuel FHE integration", function () {
   });
 
   it("rejects out-of-range sector scores before FHE evaluation", async function () {
-    const { contract, alice, bob, verifier } = await loadFixture(deployFixture);
+    const { contract, alice, bob, verifier } = await deployFixture();
     await createDuel(contract, alice, bob);
     const encrypted = await fhevm.createEncryptedInput(await contract.getAddress(), alice.address).add8(0).encrypt();
     const attestation = await signRunAttestation(contract, verifier, alice, 1n,
@@ -262,7 +266,7 @@ describe("PocketPedalDuel FHE integration", function () {
   });
 
   it("rejects a second strategy submission from the same player", async function () {
-    const { contract, alice, bob, verifier } = await loadFixture(deployFixture);
+    const { contract, alice, bob, verifier } = await deployFixture();
     await createDuel(contract, alice, bob);
     const encrypted = await fhevm.createEncryptedInput(await contract.getAddress(), alice.address).add8(0).encrypt();
     const scores = { base: 100, launch: 500, flow: 500, finish: 500 };
@@ -278,7 +282,7 @@ describe("PocketPedalDuel FHE integration", function () {
   });
 
   it("cancels a duel when neither player submits before the deadline", async function () {
-    const { contract, alice, bob } = await loadFixture(deployFixture);
+    const { contract, alice, bob } = await deployFixture();
     const deadline = await createDuel(contract, alice, bob);
     await time.increaseTo(deadline + 1n);
     await contract.expireMatch(1);
@@ -291,7 +295,7 @@ describe("PocketPedalDuel FHE integration", function () {
   });
 
   it("awards a forfeit to the only player who submitted", async function () {
-    const { contract, alice, bob, verifier } = await loadFixture(deployFixture);
+    const { contract, alice, bob, verifier } = await deployFixture();
     const deadline = await createDuel(contract, alice, bob);
     await submit(contract, alice, verifier, 1n, 0, { base: 100, launch: 500, flow: 500, finish: 500 });
     await time.increaseTo(deadline + 1n);
@@ -303,13 +307,13 @@ describe("PocketPedalDuel FHE integration", function () {
   });
 
   it("does not allow expiry before the submission deadline", async function () {
-    const { contract, alice, bob } = await loadFixture(deployFixture);
+    const { contract, alice, bob } = await deployFixture();
     await createDuel(contract, alice, bob);
     await expect(contract.expireMatch(1)).to.be.revertedWithCustomError(contract, "DeadlineNotPassed");
   });
 
   it("rejects a forged clear outcome without a matching KMS proof", async function () {
-    const { contract, alice, bob, verifier } = await loadFixture(deployFixture);
+    const { contract, alice, bob, verifier } = await deployFixture();
     await createDuel(contract, alice, bob);
     await submit(contract, alice, verifier, 1n, 0, { base: 100, launch: 1000, flow: 0, finish: 0 });
     await submit(contract, bob, verifier, 1n, 2, { base: 100, launch: 0, flow: 0, finish: 500 });
@@ -321,7 +325,7 @@ describe("PocketPedalDuel FHE integration", function () {
   });
 
   it("prevents a second result finalization", async function () {
-    const { contract, alice, bob, verifier } = await loadFixture(deployFixture);
+    const { contract, alice, bob, verifier } = await deployFixture();
     await createDuel(contract, alice, bob);
     await submit(contract, alice, verifier, 1n, 0, { base: 100, launch: 1000, flow: 0, finish: 0 });
     await submit(contract, bob, verifier, 1n, 2, { base: 100, launch: 0, flow: 0, finish: 500 });
@@ -334,7 +338,7 @@ describe("PocketPedalDuel FHE integration", function () {
   });
 
   it("does not allow finalization before both submissions", async function () {
-    const { contract, alice, bob, verifier } = await loadFixture(deployFixture);
+    const { contract, alice, bob, verifier } = await deployFixture();
     await createDuel(contract, alice, bob);
     await submit(contract, alice, verifier, 1n, 0, { base: 100, launch: 500, flow: 500, finish: 500 });
     await expect(contract.finalizeResult(1, "0x", "0x")).to.be.revertedWithCustomError(contract, "ResultNotReady");
