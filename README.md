@@ -4,7 +4,7 @@
 
 POCKET PEDAL is a browser-based 3D BMX arcade game concept. Ride a miniature BMX through oversized everyday environments, build momentum, jump obstacles, land cleanly and collect rewards. The project is being designed to include a Zama FHE-powered confidential competitive mode.
 
-> Current status: starter scaffold. The 3D scene and local control loop are the first playable foundation. The confidential duel is an integration target, not yet implemented or audited.
+> Current status: playable prototype foundation with Build 01–03 gameplay work and a completed Build 04 competition-integrity specification. The verifier service and Zama confidential duel are not yet implemented or audited.
 
 ## Product direction
 
@@ -149,3 +149,8 @@ This is still a gameplay prototype: it does not yet include a skinned/rigged cha
 Build 03 expands the starter desk track into a miniature bedroom desktop course with a desk mat, side rails, oversized stationery landmarks, three ramps, three book obstacles and two eraser obstacles. The course now has a start and finish gate, a short 3-2-1 start countdown, glowing animated gear pickups with a simple synthesized pickup chime, and a pause settings panel with sound and graphics-quality controls. Balanced graphics are the default; High enables stronger shadow quality and a higher device-pixel-ratio ceiling.
 
 The geometry and obstacle placement are still a first-pass level layout. The game has not yet been browser-playtested in this environment, so ramp collision, obstacle difficulty, mobile frame rate and the finish trigger must be checked before treating the course as release-ready. Audio is limited to the collectible pickup cue; there is no music or full soundscape yet.
+
+
+### Build 04 — competition integrity design
+
+Build 04 defines the Shadow Duel confidentiality and fairness model. Each player privately chooses one boost window (Launch, Flow or Finish). A trusted game verifier validates the run and signs bounded base/sector scores; Zama FHE is intended to evaluate the encrypted choice against those public scores, compare encrypted final scores and reveal only win/loss/draw. The verifier is an explicit trust assumption: FHE does not prove honest gameplay. Full rules, data classification and threat model are in `docs/COMPETITION_RULES.md`, `docs/DATA_CLASSIFICATION.md` and `docs/THREAT_MODEL.md`. No FHE integration, verifier service, wallet flow or prize-bearing competition is implemented yet.

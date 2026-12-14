@@ -1,51 +1,60 @@
 # Zama FHEVM Integration Plan
 
-## Important status
+**Status:** Build 04 design locked; no FHE code has been implemented. This document is an integration specification, not a claim of a working confidential contract.
 
-The current repository contains a Solidity domain skeleton, not a functioning FHE contract. Do not deploy it as a confidential game. Do not replace the TODOs with guessed API calls.
+## Confidential mechanic
 
-## Proposed confidential game mechanic
+Shadow Duel uses one private tactical choice per player: the boost window (`0 = Launch`, `1 = Flow`, `2 = Finish`). Each player submits this choice as an encrypted input with the proof required by the exact supported Zama FHEVM version.
 
-In Shadow Duel, each player commits a private riding-tuning profile. The profile could encode a small set of bounded modifiers such as acceleration, stability and aerial control. The match contract evaluates a documented rule using encrypted values and reveals only the agreed outcome.
+The verifier supplies signed, bounded public race data: base score and three sector scores. The contract evaluates:
 
-This mechanic is a starting proposal. It must be checked against the bounty's requirement that FHE be central and meaningful, not a decorative feature.
+```text
+boostBonus = floor(selectedSectorScore * 15 / 100)
+finalScore = verifiedBaseScore + boostBonus
+```
 
-## Required design decisions
+The contract compares both encrypted final scores and reveals only `PlayerOneWins`, `PlayerTwoWins` or `Draw`. The boost selection and individual/intermediate scores remain encrypted. Full rules and bounds are in [`COMPETITION_RULES.md`](./COMPETITION_RULES.md).
 
-- What exact values are encrypted?
-- Who is allowed to decrypt each value?
-- Is the winner computed entirely by the contract, or does a trusted verifier attest to the race?
-- What is the tie rule?
-- How are duplicate submissions prevented?
-- What is the deadline / match expiry rule?
-- What is publicly emitted?
-- What proof is checked before finalising the result?
+## Trust boundary
 
-## Implementation procedure
+FHE protects the boost selection and confidential score computation. It does not prove that the client played honestly or that reported race telemetry is true. The MVP uses a trusted game verifier that validates the run and signs the three sector scores. This is a deliberate semi-trusted design. The verifier key, validation algorithm and residual risk must be documented. See [`THREAT_MODEL.md`](./THREAT_MODEL.md).
 
-1. Start from the currently maintained official Zama FHEVM Hardhat template and current official docs.
-2. Pin compatible versions of the Solidity library and Hardhat tooling.
-3. Use the current external encrypted-input and proof-validation flow from the official example.
-4. Apply contract access permissions deliberately; test who can decrypt each result.
-5. Use the official supported decryption / proof verification flow for the selected FHEVM version.
-6. Test local FHEVM behavior and then deploy to Sepolia.
-7. Keep all plaintext secrets out of events, revert strings and public getters.
-8. Document any trusted component and its security assumptions.
+## Contract responsibilities
 
-## Acceptance tests
+- Create a match bound to opponent, course/version, seed and deadlines.
+- Verify verifier attestations with domain separation over chain ID and contract address.
+- Consume unique run nonces and accept one submission per player.
+- Validate encrypted input proofs using the current official FHEVM flow.
+- Range-check the encrypted boost-window selection within the confidential computation.
+- Evaluate both final scores and compare them under FHE.
+- Enforce permissions and only reveal the final comparison result after a valid supported decryption proof.
+- Enforce join/submission deadlines, cancellation/forfeit rules and one-time finalisation.
 
-- A player cannot submit a strategy for another player's slot.
-- A match cannot accept a second strategy from the same player.
-- A result cannot be finalised before both players submit.
-- An invalid or mismatched decryption proof is rejected.
-- A player cannot access the opponent's private strategy.
-- Only the permitted result is revealed.
-- Expired / abandoned matches have a defined outcome.
-- Two-wallet Sepolia end-to-end test passes.
+## Required implementation research (do not guess APIs)
 
-## References
+Before coding, inspect the currently maintained official Zama FHEVM Solidity library, Hardhat template, Sepolia deployment instructions and frontend SDK documentation. Pin mutually compatible versions and copy the external encrypted-input, proof-validation, access-control and decryption-proof patterns from the maintained example. Do not use archived/deprecated templates or assume older SDK package names remain supported.
 
-- Zama FHEVM documentation: https://docs.zama.org/protocol
-- Official FHEVM Hardhat template: https://github.com/zama-ai/fhevm-hardhat-template
+Official starting points:
 
-Verify current package names and API signatures from these sources before implementation; SDKs and templates can change.
+- https://docs.zama.org/protocol
+- https://github.com/zama-ai/fhevm-hardhat-template
+
+## Test matrix
+
+- Only the invited opponent can join.
+- Only the correct player can submit their slot.
+- Invalid verifier signatures and mismatched chain/contract/match/player/course domains are rejected.
+- Expired and reused nonces are rejected.
+- Invalid encrypted-input proofs and out-of-range selections cannot produce a valid result.
+- Duplicate strategy submissions are rejected.
+- The contract does not evaluate before both submissions.
+- Opponent strategy and individual scores are not decryptable by the other player.
+- Invalid decryption proofs are rejected.
+- Valid proofs reveal only win/loss/draw.
+- Equal final scores produce a draw.
+- Expiry, cancellation and forfeit transitions are deterministic.
+- Two independent wallets complete a Sepolia end-to-end duel.
+
+## Non-goals
+
+No wager, prize escrow, token, NFT or leaderboard based on unverified client scores. No claim of trustless race verification. The current `PocketPedalDuel.sol` remains a non-FHE domain skeleton until Build 05.

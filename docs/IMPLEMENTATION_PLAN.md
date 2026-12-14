@@ -31,12 +31,16 @@
 - [ ] Profile draw calls and GPU frame time on desktop and a mid-range mobile device.
 - [ ] Browser-playtest obstacle spacing, ramp collision, gear pickup reach and finish trigger; tune from real gameplay.
 
-## Build 04 — Define competition integrity
-- [ ] Decide how race results are validated.
-- [ ] Threat-model modified clients, replay manipulation and repeated submissions.
-- [ ] Define public, encrypted, privately decryptable and revealed data.
-- [ ] Specify confidential strategy inputs and deterministic scoring rule.
-- [ ] Do not use client-reported scores as authoritative without validation.
+## Build 04 — Competition integrity (design specification complete; implementation pending)
+- [x] Choose the MVP race-result trust model: trusted game verifier signs validated run data; disclose this central trust assumption.
+- [x] Define the private strategy: one encrypted boost-window choice (Launch / Flow / Finish).
+- [x] Define deterministic score formula, fixed 15% selected-sector bonus, bounds and draw rule.
+- [x] Define match lifecycle, one-time submissions, replay protection, expiry, cancellation and forfeit behavior.
+- [x] Classify public, encrypted, private and revealed data; reveal only win / loss / draw.
+- [x] Threat-model modified clients, forged scores, verifier compromise, replay, strategy leakage and invalid proofs.
+- [x] Specify verifier signature domain separation and fields bound to the attestation.
+- [ ] Implement and review the game verifier; no prize-bearing mode until this exists.
+- [ ] Review the rules against current official Zama FHEVM capabilities before committing to implementation details.
 
 ## Build 05 — Zama confidential duel
 - [ ] Read the current official Zama FHEVM docs and maintained examples.
