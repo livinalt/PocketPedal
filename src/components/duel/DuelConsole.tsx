@@ -36,6 +36,8 @@ export default function DuelConsole() {
   const [status, setStatus] = useState("Connect a wallet to create a Shadow Duel on Sepolia.");
   const [busy, setBusy] = useState(false);
   const [txHash, setTxHash] = useState("");
+  const [lookupId, setLookupId] = useState("");
+  const [matchDetails, setMatchDetails] = useState<{ playerOne: string; playerTwo: string; status: number; playerOneSubmitted: boolean; playerTwoSubmitted: boolean; resultFinalized: boolean; outcome: number; winner: string } | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -116,6 +118,41 @@ export default function DuelConsole() {
     }
   }, [account, config, opponent]);
 
+  const inspectMatch = useCallback(async () => {
+    if (!window.ethereum || !config?.contractAddress) {
+      setStatus("Connect a wallet and configure the duel contract before looking up a match.");
+      return;
+    }
+    if (!/^[1-9][0-9]*$/.test(lookupId)) {
+      setStatus("Enter a valid numeric match ID.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const provider = new BrowserProvider(window.ethereum);
+      const contract = new Contract(config.contractAddress, DUEL_ABI, provider);
+      const result = await contract.getPublicMatch(BigInt(lookupId));
+      setMatchDetails({
+        playerOne: result.playerOne,
+        playerTwo: result.playerTwo,
+        status: Number(result.status),
+        playerOneSubmitted: Boolean(result.playerOneSubmitted),
+        playerTwoSubmitted: Boolean(result.playerTwoSubmitted),
+        resultFinalized: Boolean(result.resultFinalized),
+        outcome: Number(result.outcome),
+        winner: result.winner
+      });
+      setStatus(`Loaded Shadow Duel #${lookupId} from Sepolia.`);
+    } catch (error) {
+      setMatchDetails(null);
+      setStatus(error instanceof Error ? error.message : "Could not load that match.");
+    } finally {
+      setBusy(false);
+    }
+  }, [config, lookupId]);
+
+  const matchStatusLabel = (status: number) => ["Not found", "Open · awaiting players", "Awaiting public result reveal", "Resolved"][status] ?? "Unknown status";
+  const outcomeLabel = (outcome: number) => ["Player one wins", "Player two wins", "Draw", "Invalid strategy", "Player one forfeited", "Player two forfeited", "Cancelled"][outcome] ?? "Not resolved";
   const explorerUrl = txHash ? `https://sepolia.etherscan.io/tx/${txHash}` : "";
 
   return (
@@ -161,6 +198,20 @@ export default function DuelConsole() {
         <p className="duel-status" role="status">{status}</p>
         {matchId && <div className="duel-match-id">MATCH ID <strong>#{matchId}</strong></div>}
         {explorerUrl && <a className="duel-explorer-link" href={explorerUrl} target="_blank" rel="noreferrer">View transaction on Sepolia Etherscan ↗</a>}
+
+        <div className="duel-divider" />
+        <label className="duel-label" htmlFor="match-lookup">LOOK UP AN EXISTING DUEL</label>
+        <div className="duel-lookup-row">
+          <input id="match-lookup" className="duel-input" inputMode="numeric" value={lookupId} onChange={(event) => setLookupId(event.target.value.replace(/[^0-9]/g, ""))} placeholder="Enter match ID" />
+          <button className="duel-secondary-button" type="button" onClick={inspectMatch} disabled={busy || !config?.contractAddress || !lookupId}>CHECK</button>
+        </div>
+        {matchDetails && <div className="duel-match-details" aria-live="polite">
+          <div><span>STATUS</span><strong>{matchStatusLabel(matchDetails.status)}</strong></div>
+          <div><span>PLAYER ONE</span><strong>{matchDetails.playerOneSubmitted ? "Submitted" : "Waiting"}</strong></div>
+          <div><span>PLAYER TWO</span><strong>{matchDetails.playerTwoSubmitted ? "Submitted" : "Waiting"}</strong></div>
+          {matchDetails.resultFinalized && <div><span>RESULT</span><strong>{outcomeLabel(matchDetails.outcome)}</strong></div>}
+          {matchDetails.winner !== "0x0000000000000000000000000000000000000000" && <div><span>WINNER</span><strong>{`${matchDetails.winner.slice(0, 8)}…${matchDetails.winner.slice(-6)}`}</strong></div>}
+        </div>}
       </div>
 
       <div className="duel-capabilities">
@@ -169,7 +220,7 @@ export default function DuelConsole() {
         <div><span className="capability-dot pending" /> Encrypted strategy submission</div>
         <div><span className="capability-dot pending" /> Public result decryption</div>
       </div>
-      <p className="duel-disclaimer">Experimental testnet mode. Creating a duel is on-chain, but encrypted strategy submission and proof-backed result reveal are not yet connected to this interface. No real-money wagers or prizes.</p>
+      <p className="duel-disclaimer">Experimental testnet mode. Match creation and public match-status lookup are on-chain. Encrypted strategy submission, the authoritative race verifier and proof-backed result reveal are not yet connected to this interface. No real-money wagers or prizes.</p>
     </section>
   );
 }

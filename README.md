@@ -171,3 +171,37 @@ The contract workspace follows the maintained Zama Hardhat template's compatible
 ## Build 06 — Shadow Duel integration foundation
 
 Build 06 adds Sepolia wallet connection, on-chain duel creation, a public deployment-configuration endpoint, and a server-only EIP-712 attestation signing endpoint. It does not yet submit encrypted strategies or finalize FHE decryption proofs. See `docs/BUILD_06_INTEGRATION.md` for setup, security boundaries and manual tests.
+
+
+## Build 07 — public duel status and submission readiness
+
+Build 07 adds a public on-chain match lookup to the Shadow Duel console. Players can enter a match ID and read the two invited wallet addresses, whether each player has submitted, the contract lifecycle status, and the finalized public outcome/winner when available. The lookup is read-only and does not require a transaction.
+
+**Important:** this is not yet a complete confidential competition. The UI still does not generate Zama encrypted inputs, submit `submitStrategy`, validate authoritative race evidence, or submit the public-decryption proof to `finalizeResult`. The contract has not been compiled or tested in this environment because npm dependency installation timed out. Treat the FHE contract as experimental and unaudited.
+
+## Deployment checklist
+
+1. Use Node.js 20.9+ (Node 22 recommended) and install the root dependencies with `npm install`.
+2. Run `npm run typecheck`, `npm run lint`, and `npm run build`. Do not deploy if any command fails.
+3. In `contracts/`, install dependencies, run `npm run compile`, then `npm test`.
+4. Deploy the contract to Sepolia only after tests pass. Set `SEPOLIA_RPC_URL`, `DEPLOYER_PRIVATE_KEY`, and `RACE_VERIFIER_ADDRESS` in a secure shell/CI secret store; then run `npm run deploy:sepolia` from `contracts/`.
+5. Set `NEXT_PUBLIC_GAME_CONTRACT_ADDRESS` and `RACE_VERIFIER_ADDRESS` in the Vercel project environment. Add `RACE_VERIFIER_PRIVATE_KEY` and `VERIFIER_SERVICE_TOKEN` only as server-side secrets. Never expose either with a `NEXT_PUBLIC_` prefix.
+6. Deploy the Next.js app to Vercel. Verify the solo ride on desktop and mobile, then connect a Sepolia wallet, create a duel, and look up the returned match ID.
+7. Do not announce encrypted duel gameplay as working until a two-wallet FHE submission and proof-backed finalization have succeeded on Sepolia.
+
+### Suggested commands
+
+```bash
+# App root
+npm install
+npm run typecheck
+npm run lint
+npm run build
+
+# Contract workspace
+cd contracts
+npm install
+npm run compile
+npm test
+npm run deploy:sepolia
+```
